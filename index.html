@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>كمّلها</title>
+<meta name="claude:search" content="طوبة: لعبة صغيرة بالعربي المصري للي بيتعلم وبيزهق بسرعة. بتعمل خطة أسبوع، وتخلص خطوة، وتكتب عملت إيه، فتتحط طوبة في بيتك. مشهد لعبة فيه بيت طوب ومستويات وشخصية كرتون بتسقف.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--y:#f9d377;--b:#fdf0cf;--ink:#3f2718;--g:#4d8a45;--o:#e47a2e;--r:#c8492f;--card:#fffaf0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--y);color:var(--ink);font:500 17px/1.6 "Baloo Bhaijaan 2",system-ui,sans-serif;padding:16px 16px 100px}
+main{max-width:430px;margin:0 auto}
+h1{font-size:26px;font-weight:800;line-height:1.35;margin-bottom:10px}
+[hidden]{display:none!important}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 0 var(--ink)}
+label{display:block;font-weight:700;margin:10px 0 4px}
+input,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:12px;padding:10px 12px}
+textarea{min-height:110px;resize:vertical}
+button,.btn{display:block;width:100%;font:700 18px "Baloo Bhaijaan 2",system-ui,sans-serif;color:#fff;background:var(--g);border:3px solid var(--ink);border-radius:14px;padding:11px;margin-top:12px;box-shadow:0 4px 0 var(--ink);cursor:pointer;text-align:center;text-decoration:none}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:disabled{opacity:.45;cursor:default}
+.o{background:var(--o)}.plain{background:var(--card);color:var(--ink)}
+.small{font-size:14px;opacity:.8}
+.err{color:var(--r);font-weight:700;margin-top:8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="splash">
+<style>
+#splash{position:fixed;inset:0;z-index:9;background:var(--y);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center;overflow:auto;transition:opacity .35s}
+#splash.out{opacity:0;pointer-events:none}
+.logo{font-size:64px;font-weight:800;line-height:1.2}
+.stack{display:flex;flex-direction:column-reverse;align-items:center;gap:4px}
+.stack div{display:flex;gap:4px}
+.stack i{width:54px;height:24px;background:var(--r);border:3px solid var(--ink);border-radius:5px;animation:fallin .5s cubic-bezier(.4,0,.6,1.4) both}
+@keyframes fallin{from{transform:translateY(-160px);opacity:0}}
+#splash .char{width:130px}
+#splash button{max-width:300px}
+</style>
+<div class="char" style="background-image:url(img/wave.webp)"></div>
+<div class="stack" aria-hidden="true">
+<div><i style="animation-delay:.05s"></i><i style="animation-delay:.2s"></i><i style="animation-delay:.35s"></i></div>
+<div><i style="animation-delay:.5s"></i><i style="animation-delay:.65s"></i></div>
+<div><i style="animation-delay:.8s"></i></div>
+</div>
+<p class="logo">كمّلها</p>
+<p><b>كل خطوة صغيرة طوبة في بيتك.</b></p>
+<p id="loading" class="small">لحظة، بنجيب بيتك…</p>
+<button id="glogin" class="o" hidden disabled>ادخل بحساب جوجل</button>
+<button id="go" class="o" hidden>يلا</button>
+</div>
+<main>
+
+
+<style>
+.char{aspect-ratio:283/444;background:center bottom/contain no-repeat;transform-origin:50% 100%;animation:breathe 2.6s ease-in-out infinite}
+.char.clap{aspect-ratio:272/442;background-image:url(img/clap.webp)!important;background-size:600% 100%;animation:clap .75s steps(6) infinite}
+.char.jump{animation:hop .9s ease-in-out infinite}
+@keyframes breathe{50%{transform:scale(1.015,.985)}}
+@keyframes clap{from{background-position:0% 100%}to{background-position:120% 100%}}
+@keyframes hop{50%{transform:translateY(-10px)}}
+.buddy{display:flex;align-items:flex-end;gap:12px;margin-bottom:14px}
+.buddy .char{width:112px;flex:none}
+.say{position:relative;flex:1;align-self:center;background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:10px 14px;font-weight:800;font-size:19px;line-height:1.45}
+.say::after{content:"";position:absolute;left:-10px;bottom:18px;width:14px;height:14px;background:var(--card);border-left:3px solid var(--ink);border-bottom:3px solid var(--ink);transform:rotate(45deg)}
+#hud{margin-bottom:12px}
+.chips{display:flex;justify-content:space-between;gap:8px}
+.chip{display:flex;align-items:center;gap:7px;background:var(--card);border:3px solid var(--ink);border-radius:99px;padding:0 14px;font-weight:800;font-size:15px}
+.bricon{width:22px;height:13px;border:2px solid var(--ink);border-radius:3px;background:var(--r)}
+.bar{height:16px;background:var(--card);border:3px solid var(--ink);border-radius:99px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--o);transition:width .6s}
+.scene{position:relative;border:3px solid var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 4px 0 var(--ink);margin-bottom:14px;background:#bfe3f2}
+.scene svg{width:100%;display:block}
+.scene .char{position:absolute;right:1%;bottom:8%;width:25%;cursor:pointer}
+.br{cursor:pointer}
+.cloud{animation:drift 9s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(26px)}}
+.drop{transform-box:fill-box;transform-origin:center;animation:drop .9s cubic-bezier(.4,0,.7,1) both}
+@keyframes drop{0%{transform:translateY(-240px) rotate(-12deg);opacity:0}12%{opacity:1}62%{transform:none}76%{transform:translateY(-13px)}88%,100%{transform:none;opacity:1}}
+.dust{opacity:0;transform-box:fill-box;transform-origin:center;animation:dust .6s .55s ease-out}
+@keyframes dust{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(2.4)}}
+.heal{animation:heal .8s .7s forwards}
+@keyframes heal{to{opacity:0}}
+.smoke{animation:smoke 2.4s ease-out infinite}
+@keyframes smoke{from{transform:none;opacity:.9}to{transform:translate(12px,-34px);opacity:0}}
+</style>
+
+<div id="hud" hidden>
+<div class="chips"><span class="chip"><i class="bricon"></i><span id="hcount"></span></span><span class="chip" id="hlevel"></span></div>
+<div class="bar"><i id="hbar"></i></div>
+<p class="small" id="hnext"></p>
+</div>
+
+<section id="v-welcome" hidden>
+<style>
+.hero{position:relative;width:100%;container-type:inline-size;border-radius:18px;overflow:hidden;max-width:min(100%,40vh);margin:0 auto;border:3px solid var(--ink)}
+.hero img{display:block;width:100%;height:auto}
+.bub{position:absolute;transform:translate(-50%,-50%);width:25%;text-align:center;font-weight:800;font-size:4.6cqw;line-height:1.3}
+.slide{text-align:center;min-height:62vh;display:flex;flex-direction:column;justify-content:center}
+.slide .char{width:min(190px,50vw);margin:0 auto 16px}
+.slide img.pic{display:block;max-width:100%;max-height:42vh;width:auto;height:auto;margin:0 auto 14px;border:3px solid var(--ink);border-radius:18px}
+.dots{display:flex;gap:8px;justify-content:center;margin-top:12px}
+.dots i{width:12px;height:12px;border:2px solid var(--ink);border-radius:50%;background:var(--card)}
+.dots i.on{background:var(--o)}
+</style>
+<div class="slide">
+<div class="hero">
+<img src="img/welcome.webp" width="756" height="1344" alt="شاب فرحان ماسك طوبة وواقف على طوب">
+<span class="bub" style="left:25.8%;top:14.3%">أهلًا بيك!</span>
+<span class="bub" style="left:71.5%;top:19.5%">خطوة صغيرة بس</span>
+<span class="bub" style="left:80%;top:56.5%">طوبة طوبة</span>
+<span class="bub" style="left:21.5%;top:67.5%">إحنا في ضهرك</span>
+</div>
+</div>
+<div class="slide" hidden>
+<div class="char" style="background-image:url(img/point.webp)"></div>
+<div class="card"><h1>خطوة واحدة في اليوم</h1><p>قول عايز تتعلم إيه، وهتاخد خطة أسبوع. كل يوم قدامك خطوة واحدة بس، ولو زهقت نصغّرها.</p></div>
+</div>
+<div class="slide" hidden>
+<img class="pic" src="img/party.webp" width="756" height="1344" alt="صحاب بيحتفلوا قدام بيت طوب">
+<div class="card"><h1>كل خطوة طوبة</h1><p>اكتب سطر عملت إيه، والطوبة تتحط. ولو غبت، من غير عتاب: نصلّح الشرخ ونكمّل.</p></div>
+</div>
+<div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+<button class="o" id="obnext">التالي</button>
+</section>
+
+<section id="v-setup" hidden>
+<div class="buddy"><p class="say">هنتعلم إيه الأسبوع ده؟</p><div class="char" style="background-image:url(img/wave.webp)"></div></div>
+<div class="card">
+<label for="name">اسمك إيه؟</label><input id="name" maxlength="30" autocomplete="off">
+<label for="goal">عايز تتعلم إيه؟</label><input id="goal" maxlength="120" placeholder="مثلًا: بايثون">
+<label for="mins">كام دقيقة في اليوم؟</label><input id="mins" inputmode="numeric" value="10" maxlength="3">
+<button id="copy" class="o">1. انسخ البرومبت</button>
+<p id="copied" class="small" hidden></p>
+<textarea id="promptbox" readonly hidden></textarea>
+</div>
+<div class="card">
+<label for="paste">2. الزق رد الـAI هنا</label>
+<textarea id="paste" placeholder="اليوم | الخطوة | الدقايق | كلمة البحث"></textarea>
+<p id="perr" class="err" hidden></p>
+<button id="arrange">3. رتّب الأسبوع</button>
+</div>
+<button id="signout" class="plain" hidden>خروج من الحساب</button>
+</section>
+
+<section id="v-today" hidden>
+<style>
+.step{font-size:22px;font-weight:800;line-height:1.45;margin:6px 0}
+.tag{display:inline-block;background:var(--b);border:2px solid var(--ink);border-radius:99px;padding:0 12px;font-size:14px;font-weight:700}
+ol{padding-inline-start:22px;margin-top:8px}li.done{text-decoration:line-through;opacity:.6}
+summary{cursor:pointer;font-weight:700}
+</style>
+<div class="buddy"><p class="say" id="tsay"></p><div class="char" id="tchar"></div></div>
+<div id="rest" hidden><button class="plain" id="anyway">عايز أعمل خطوة برضه</button></div>
+<div id="donetoday" hidden style="margin-bottom:14px"><button class="plain" id="more">خطوة كمان لو ليك مزاج</button></div>
+<div id="stepcard" class="card" hidden>
+<span class="tag" id="stepday"></span> <span class="tag" id="stepmin"></span>
+<p class="step" id="steptext"></p>
+<p class="small">كلمة البحث: <bdi id="stepq"></bdi></p>
+<a class="btn o" id="yt" target="_blank" rel="noopener">دوّر في يوتيوب</a>
+<button id="finish">خلّصت</button>
+<button id="shrink" class="plain">زهقان، صغّرها</button>
+</div>
+<div id="didcard" class="card" hidden>
+<label for="did">عملت إيه واتعلمت إيه؟</label>
+<input id="did" maxlength="200" placeholder="سطر واحد">
+<button id="lay" disabled>حط الطوبة</button>
+<p id="serr" class="err" hidden></p>
+</div>
+<div id="weekdone" hidden style="margin-bottom:14px"><button class="o" data-go="setup">خطة أسبوع جديد</button></div>
+<details class="card" id="weekbox"><summary>خطة الأسبوع</summary><ol id="weeklist"></ol></details>
+</section>
+
+<section id="v-house" hidden>
+<h1 id="htitle">بيتك</h1>
+<div class="scene" id="house"></div>
+<p class="small" id="hsub"></p>
+<div id="detail" class="card" hidden><b id="dstep"></b><p id="ddid"></p><p class="small" id="dwhen"></p></div>
+</section>
+
+</main>
+
+<nav id="nav" hidden>
+<style>
+nav{position:fixed;inset:auto 0 0 0;background:var(--card);border-top:3px solid var(--ink);display:flex;gap:8px;padding:8px 12px 12px;justify-content:center}
+nav button{max-width:140px;margin:0;font-size:15px;padding:8px;background:var(--card);color:var(--ink)}
+nav button.on{background:var(--o);color:#fff}
+</style>
+<button data-go="today">النهارده</button><button data-go="house">البيت</button><button data-go="setup">خطة جديدة</button>
+</nav>
+
+<div id="party" class="over" hidden>
+<style>
+.over{position:fixed;inset:0;background:var(--y);overflow:auto;padding:16px;z-index:5;text-align:center}
+.over>div{max-width:430px;margin:0 auto}
+#levelup img{display:block;width:auto;height:auto;max-width:100%;max-height:44vh;margin:8px auto 0;border-radius:14px;border:3px solid var(--ink)}
+.conf{position:fixed;top:-20px;width:9px;height:15px;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+<div>
+<h1 id="ptitle"></h1>
+<div class="scene" id="pscene"></div>
+<div class="card"><p id="pline"></p></div>
+<div class="card" id="levelup" hidden><h1 id="ltitle"></h1>
+<img src="img/party.webp" width="756" height="1344" alt="الشاب بينط من الفرحة وصحابه بيسقفوا ويطبلوا قدام بيت طوب"></div>
+<button class="o" id="seehouse">شوف البيت</button>
+</div>
+</div>
+
+<div id="care" class="over" hidden>
+<div>
+<div class="card">
+<h1>الكلام ده أهم من أي طوبة</h1>
+<p>لو بتفكر تأذي نفسك أو حاسس إن مفيش أمل، كلّم دلوقتي حد قريب منك وقوله، أو كلّم مختص.</p>
+<p style="margin-top:10px">الخط الساخن للأمانة العامة للصحة النفسية في مصر:<br><b><bdi>16328</bdi></b> أو <b><bdi>08008880700</bdi></b></p>
+<p style="margin-top:10px">ولو في خطر دلوقتي، روح أقرب طوارئ أو كلّم الإسعاف <b><bdi>123</bdi></b>.</p>
+</div>
+<button class="plain" id="careclose">رجوع</button>
+</div>
+</div>
+
+<script src="firebase-config.js"></script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const KEY='toba.v1', DRAFT='toba.draft';
+let plan=null, bricks=[], view=null, store=null, extra=false, asked=false, shrunk=false, finishing=false;
+
+const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}};
+const fields=['name','goal','mins','paste','did'];
+const draft=lsGet(DRAFT)||{};
+fields.forEach(f=>{if(draft[f]!=null)$(f).value=draft[f];
+  $(f).addEventListener('input',()=>{draft[f]=$(f).value;lsSet(DRAFT,draft);if(f==='did')$('lay').disabled=!$(f).value.trim()})});
+
+const western=s=>String(s).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+const num=s=>{const m=western(s).match(/\d+/);return m?+m[0]:0};
+const minutes=()=>Math.min(240,Math.max(5,num($('mins').value)||10));
+const dayNo=t=>{const d=new Date(t);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const lastT=()=>bricks.length?bricks[bricks.length-1].t:0;
+const gap=()=>bricks.length?dayNo(Date.now())-dayNo(lastT()):0;
+const doneSet=()=>new Set(bricks.filter(b=>plan&&b.planId===plan.id).map(b=>b.i));
+const nextI=()=>{if(!plan)return -1;const d=doneSet();return plan.steps.findIndex((s,i)=>!d.has(i))};
+
+function buildPrompt(){
+  const prev=bricks.slice(-6).map(b=>b.step);
+  return 'أنا مبتدئ وعايز أتعلم '+$('goal').value.trim()+'، وعندي '+minutes()+' دقيقة في اليوم، وبزهق بسرعة.\n'
+   +(prev.length&&plan&&plan.goal===$('goal').value.trim()?'خلّصت قبل كده: '+prev.join('، ')+'. كمّل من بعدهم.\n':'')
+   +'اعملي خطة 6 أيام، كل يوم خطوة صغيرة ليها نتيجة واضحة. رد بالشكل ده بس، سطر لكل يوم، من غير مقدمة ولا لينكات، وحط الرد كله جوه مربع كود:\n'
+   +'اليوم | الخطوة | الدقايق | كلمة البحث';
+}
+function parsePlan(txt,goal,mins){
+  const out=[];
+  txt.split('\n').forEach(line=>{
+    if(!/[|\t]/.test(line))return;
+    const c=line.replace(/[*`]/g,'').trim().replace(/^\||\|$/g,'').split(/[|\t]/).map(x=>x.trim());
+    if(c.length<3||!c[1])return;
+    if(c.every(x=>/^[-: ]*$/.test(x))||c[1]==='الخطوة')return;
+    out.push({day:c[0].slice(0,30),text:c[1].slice(0,200),min:Math.min(240,num(c[2])||mins),q:(c[3]||goal+' للمبتدئين').slice(0,100)});
+  });
+  return out.slice(0,14);
+}
+
+function show(v){view=v;extra=false;render();window.scrollTo(0,0)}
+const born=Date.now();let leaving=false, slide=0;
+const hideSplash=()=>{$('splash').classList.add('out');setTimeout(()=>{$('splash').hidden=true},380)};
+function ready(){
+  if(leaving)return;leaving=true;
+  $('loading').hidden=true;$('glogin').hidden=true;$('go').hidden=false;
+  setTimeout(hideSplash,Math.max(0,2200-(Date.now()-born)));
+}
+function render(){
+  if(!store)return;
+  ready();
+  if(!view||(view==='welcome'&&plan))view=plan?'today':'welcome';
+  ['welcome','setup','today','house'].forEach(n=>$('v-'+n).hidden=n!==view);
+  $('nav').hidden=view==='welcome'||!plan;
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===view));
+  if(plan&&!asked){asked=true;['name','goal'].forEach(f=>{if(!$(f).value)$(f).value=plan[f]||''});if(!draft.mins)$('mins').value=plan.minutes}
+  if(view==='today')renderToday();
+  if(view==='house')renderHouse();
+  renderHud();
+}
+function renderToday(){
+  if(!plan){view='setup';render();return}
+  const i=nextI(), today=bricks.length&&gap()===0, friday=new Date().getDay()===5;
+  const resting=friday&&!extra&&!today&&i>=0, stopped=today&&!extra&&i>=0;
+  const cracked=gap()>=7;
+  $('rest').hidden=!resting;
+  $('donetoday').hidden=!stopped;
+  $('weekdone').hidden=i>=0;
+  const open=i>=0&&!resting&&!stopped;
+  $('stepcard').hidden=!open;
+  $('didcard').hidden=!(open&&finishing);
+  $('finish').hidden=finishing;
+  const who=plan.name?'يا '+plan.name+'، ':'';
+  const [pose,say]=i<0?['jump','خلّصت خطة الأسبوع كلها!']
+    :resting?['tea','النهارده الجمعة. راحة، والبيت مستنيك بكرة.']
+    :stopped?['tea','طوبة النهارده اتحطت. كفاية كده.']
+    :finishing?['sit','احكيلي، عملت إيه؟']
+    :cracked?['wave',who+'وحشتني! تعالى نصلّح الشرخ.']
+    :shrunk?['sit','ماشي، حتة صغيرة بس. ولو وقفت بعدها برضه محسوبة.']
+    :['point',who+'يلا، خطوة واحدة بس!'];
+  setChar($('tchar'),pose);$('tsay').textContent=say;
+  if(open){
+    const s=plan.steps[i];
+    $('stepday').textContent='خطوة '+(i+1)+' من '+plan.steps.length;
+    $('stepmin').textContent=(shrunk?Math.max(2,Math.ceil(s.min/2)):s.min)+' دقيقة';
+    $('steptext').textContent=s.text;
+    $('stepq').textContent=s.q;
+    $('yt').href='https://www.youtube.com/results?search_query='+encodeURIComponent(s.q);
+    $('shrink').hidden=shrunk;
+    $('lay').disabled=!$('did').value.trim();
+  }
+  const d=doneSet();
+  $('weeklist').replaceChildren(...plan.steps.map((s,k)=>{const li=document.createElement('li');li.textContent=s.text;if(d.has(k))li.className='done';return li}));
+}
+
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);return e}
+function setChar(c,pose){c.classList.toggle('clap',pose==='clap');c.classList.toggle('jump',pose==='jump');
+  c.style.backgroundImage=pose==='clap'?'':'url(img/'+pose+'.webp)'}
+
+const LEVELS=[{end:6,name:'الأساس'},{end:14,name:'الباب والشباك'},{end:22,name:'الحيطان'},{end:30,name:'السقف'}];
+function progress(){const n=bricks.length, full=n>0&&n%30===0, count=full?30:n%30;
+  const li=full?3:LEVELS.findIndex(l=>count<l.end);
+  return {n,full,count,li,houses:Math.floor(n/30)}}
+
+/* 8 x 5 wall with a door and a window left open = exactly 30 bricks, bottom row first */
+const CW=30,CH=24,X0=18,Y0=262, SLOTS=[];
+for(let r=0;r<5;r++){
+  const openCol=c=>(r<3&&(c===1||c===2))||(r>0&&r<3&&(c===5||c===6));
+  for(let c=0;c<8;){
+    if(openCol(c)){c++;continue}
+    let end=c;while(end<8&&!openCol(end))end++;
+    const len=end-c, x=X0+c*CW, y=Y0-r*CH;
+    for(let k=0;k<len;k++){
+      let parts;
+      if(r%2===0)parts=[[x+k*CW,CW]];
+      else{parts=k===0?[[x,CW/2]]:[];
+        parts.push(k===len-1?[x+(k+.5)*CW,CW/2]:[x+(k+.5)*CW,CW])}
+      SLOTS.push({y,parts});
+    }
+    c=end;
+  }
+}
+
+function drawScene(box,{drop=false,repair=false,onBrick}={}){
+  const {n,full,count}=progress(), start=n-count, ink='#3f2718', wood='#a9703a';
+  const svg=el('svg',{viewBox:'0 0 360 330',role:'img','aria-label':'بيت فيه '+count+' طوبة من 30'});
+  const add=(tag,a,to=svg)=>{const e=el(tag,a);to.append(e);return e};
+  const line={stroke:ink,'stroke-width':2.5,'stroke-linejoin':'round'};
+  add('rect',{width:360,height:330,fill:'#bfe3f2'});
+  add('rect',{y:190,width:360,height:100,fill:'#d9eef0'});
+  add('circle',{cx:322,cy:44,r:24,fill:'#f9c846',...line});
+  [[64,42,1],[232,74,.75]].forEach(([x,y,k],j)=>{const g=add('g',{class:'cloud',style:'animation-delay:-'+j*4+'s'});
+    add('path',{d:`M${x-30*k} ${y}a${14*k} ${14*k} 0 0 1 ${16*k} ${-14*k}a${18*k} ${18*k} 0 0 1 ${32*k} 0a${13*k} ${13*k} 0 0 1 ${14*k} ${14*k}z`,fill:'#fffaf0'},g)});
+  add('path',{d:'M0 286 Q90 278 180 286 T360 284 V330 H0Z',fill:'#6fae55',...line});
+  add('rect',{x:12,y:285,width:252,height:9,rx:3,fill:'#9a8a7a',...line});
+
+  /* roof frame: faint plan first, real wood once the walls are high */
+  const frame=add('g',{fill:'none',stroke:wood,'stroke-width':6,'stroke-linecap':'round',opacity:count>=22?1:.22});
+  add('path',{d:'M10 165 L138 92 L266 165 Z M138 92 V165 M74 129 V165 M202 129 V165 M74 129 L138 165 L202 129'},frame);
+
+  SLOTS.forEach((slot,k)=>{
+    const has=k<count, g=add('g',{});
+    slot.parts.forEach(([x,w])=>{
+      add('rect',{x:x+1,y:slot.y+1,width:w-2,height:CH-2,rx:3,fill:has?(k%3?'#c8492f':'#d65a37'):'#fffaf0','fill-opacity':has?1:.35,stroke:ink,'stroke-width':has?2:1,...(has?{}:{'stroke-dasharray':'3 4','stroke-opacity':.4})},g);
+      if(has)add('path',{d:`M${x+5} ${slot.y+6}h${Math.max(3,w-16)}`,stroke:'#f0906f','stroke-width':2.5,'stroke-linecap':'round'},g);
+    });
+    if(has&&onBrick){const b=bricks[start+k];g.setAttribute('class','br');g.setAttribute('tabindex','0');
+      g.addEventListener('click',()=>onBrick(b));g.addEventListener('keydown',e=>{if(e.key==='Enter')onBrick(b)})}
+    if(drop&&k===count-1){g.setAttribute('class','drop');
+      const [x,w]=slot.parts[0];
+      [[x,-1],[x+w/2,0],[x+w,1]].forEach(([cx])=>add('circle',{class:'dust',cx,cy:slot.y+CH,r:5,fill:'#e9d3a6'}));}
+  });
+
+  /* door and window */
+  const done=count>=14;
+  if(done){add('rect',{x:50,y:216,width:56,height:69,fill:'#4d8a45',...line});add('circle',{cx:96,cy:252,r:3.5,fill:'#f9c846',...line});
+    add('rect',{x:170,y:216,width:56,height:44,fill:'#fff3b8',...line});add('path',{d:'M198 216V260M170 238H226',...line,fill:'none'})}
+  add('path',{d:'M49 286V215H107V286',fill:'none',stroke:wood,'stroke-width':5});
+  add('rect',{x:169,y:215,width:58,height:46,fill:'none',stroke:wood,'stroke-width':5});
+
+  if(full){
+    add('rect',{x:204,y:92,width:24,height:46,fill:'#c8492f',...line});
+    [0,.8,1.6].forEach(d=>add('circle',{class:'smoke',style:'animation-delay:'+d+'s',cx:216,cy:80,r:8,fill:'#fffaf0'}));
+    add('path',{d:'M0 171 L138 84 L276 171 Z',fill:'#e47a2e',...line,'stroke-width':3});
+    add('path',{d:'M138 84V54',fill:'none',...line});add('path',{d:'M138 54h26l-8 9 8 9h-26z',fill:'#4d8a45',...line});
+  }
+  const cracked=repair||gap()>=7, shown=repair?count-1:count;
+  if(cracked&&shown>0){const [x,w]=SLOTS[Math.min(shown-1,2)].parts[0], cx=x+w/2, top=SLOTS[shown-1].y, h=286-top;
+    add('polyline',{points:`${cx},${top} ${cx+9},${top+h*.25} ${cx-7},${top+h*.5} ${cx+10},${top+h*.75} ${cx-2},285`,fill:'none',...line,'stroke-width':3.5,class:repair?'heal':'crack'})}
+
+  const who=document.createElement('div');who.className='char';
+  box.replaceChildren(svg,who);
+  return who;
+}
+
+const bricksLeft=k=>k===1?'طوبة واحدة':k===2?'طوبتين':k<=10?k+' طوبات':k+' طوبة';
+function renderHud(){
+  const {n,full,count,li,houses}=progress();
+  $('hud').hidden=!(plan&&(view==='today'||view==='house'));
+  $('hcount').textContent=count+' من 30';
+  $('hlevel').textContent=(houses&&!full?'بيت '+(houses+1)+' · ':'')+(full?'البيت خلص':'مستوى '+(li+1)+': '+LEVELS[li].name);
+  $('hbar').style.width=(count/30*100)+'%';
+  $('hnext').textContent=full?'الطوبة الجاية تبدأ بيت جديد.':'باقي '+bricksLeft(LEVELS[li].end-count)+' وتخلّص المستوى.';
+}
+
+function renderHouse(){
+  const {n,full}=progress(), cracked=gap()>=7&&n>0;
+  const who=drawScene($('house'),{onBrick:b=>{$('detail').hidden=false;$('dstep').textContent=b.step;$('ddid').textContent=b.did;
+    $('dwhen').textContent=new Date(b.t).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}});
+  const pose=full?'jump':cracked?'sit':'wave';
+  setChar(who,pose);
+  who.onclick=()=>{setChar(who,'clap');setTimeout(()=>setChar(who,pose),1800)};
+  $('htitle').textContent=cracked?'وحشتني، تعالى نصلّح الشرخ':'بيتك';
+  $('hsub').textContent=n===0?'لسه مفيش طوب. أول خطوة هي أول طوبة.'
+    :'دوس على طوبة تشوف عملت إيه، ودوس عليا أسقفلك.';
+}
+
+const careRe=/انتحر|انتحار|موت نفسي|(عايز|عاوز|نفسي) اموت|اذي نفسي|فاقد الامل|مفيش امل/;
+const norm=s=>s.replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا');
+function careNeeded(s){if(careRe.test(norm(s))){$('care').hidden=false;return true}return false}
+
+function party(line,repaired){
+  const {count}=progress(), done=LEVELS.find(l=>l.end===count);
+  $('ptitle').textContent=repaired?'الشرخ اتصلّح!':'طوبة جديدة!';
+  $('pline').textContent='إنت عملت: «'+line+'». ده شغل حقيقي واتحسب.';
+  $('levelup').hidden=!done;
+  if(done)$('ltitle').textContent=count===30?'البيت كمل!':'خلّصت مستوى: '+done.name;
+  $('party').hidden=false;$('party').scrollTop=0;
+  setChar(drawScene($('pscene'),{drop:true,repair:repaired}),'clap');
+  const colors=['#c8492f','#4d8a45','#e47a2e','#fffaf0'];
+  for(let k=0;k<50;k++){const c=document.createElement('i');c.className='conf';
+    c.style.cssText=`left:${Math.random()*100}%;background:${colors[k%4]};animation-duration:${1.8+Math.random()*2}s;animation-delay:${Math.random()*.6}s`;
+    $('party').append(c);setTimeout(()=>c.remove(),5000)}
+}
+
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){$('detail').hidden=true;show(b.dataset.go)}});
+$('anyway').onclick=$('more').onclick=()=>{extra=true;render()};
+$('finish').onclick=()=>{finishing=true;render();$('did').focus()};
+$('shrink').onclick=()=>{shrunk=true;render()};
+$('careclose').onclick=()=>{$('care').hidden=true};
+$('go').onclick=hideSplash;
+$('obnext').onclick=()=>{
+  if(slide===2){show('setup');return}
+  slide++;
+  document.querySelectorAll('.slide').forEach((e,k)=>e.hidden=k!==slide);
+  document.querySelectorAll('.dots i').forEach((e,k)=>e.classList.toggle('on',k===slide));
+  if(slide===2)$('obnext').textContent='يلا نبني';
+};
+$('seehouse').onclick=()=>{$('party').hidden=true;show('house')};
+['wave','point','jump','sit','tea','clap'].forEach(n=>{new Image().src='img/'+n+'.webp'});
+
+$('copy').onclick=async()=>{
+  const note=$('copied'), box=$('promptbox'); note.hidden=false;
+  if(!$('goal').value.trim()){note.textContent='اكتب الأول عايز تتعلم إيه.';$('goal').focus();return}
+  if(careNeeded($('goal').value))return;
+  const p=buildPrompt();
+  try{await navigator.clipboard.writeText(p);note.textContent='اتنسخ. الزقه في أي AI، وانسخ رده وارجع.';box.hidden=true}
+  catch(e){box.value=p;box.hidden=false;box.select();note.textContent='انسخ الكلام ده بإيدك.'}
+};
+$('arrange').onclick=async()=>{
+  const err=$('perr'), goal=$('goal').value.trim(), m=minutes();
+  err.hidden=false;
+  if(!goal){err.textContent='اكتب الأول عايز تتعلم إيه.';return}
+  if(careNeeded(goal))return;
+  const steps=parsePlan($('paste').value,goal,m);
+  if(!steps.length){err.textContent='مش لاقي خطوات. كل سطر لازم يبقى: اليوم | الخطوة | الدقايق | كلمة البحث';return}
+  const p={id:'p'+Date.now(),name:$('name').value.trim(),goal,minutes:m,steps};
+  $('arrange').disabled=true;
+  try{await store.savePlan(p);err.hidden=true;plan=p;$('paste').value='';draft.paste='';lsSet(DRAFT,draft);shrunk=finishing=false;show('today')}
+  catch(e){err.textContent='الخطة ما اتحفظتش. جرّب تاني.'}
+  $('arrange').disabled=false;
+};
+$('lay').onclick=async()=>{
+  const line=$('did').value.trim(), i=nextI();
+  if(!line||i<0||careNeeded(line))return;
+  const s=plan.steps[i], repaired=gap()>=7;
+  const b={id:plan.id+'-'+i,planId:plan.id,i,step:s.text,did:line,t:Date.now()};
+  $('lay').disabled=true;$('serr').hidden=true;
+  try{await store.saveBrick(b)}
+  catch(e){$('serr').textContent='الطوبة ما اتحفظتش. جرّب تاني.';$('serr').hidden=false;$('lay').disabled=false;return}
+  if(!bricks.some(x=>x.id===b.id))bricks.push(b);
+  $('did').value='';draft.did='';lsSet(DRAFT,draft);finishing=shrunk=extra=false;
+  render();party(line,repaired);
+};
+
+function localStore(){
+  const d=lsGet(KEY)||{};plan=d.plan||null;bricks=d.bricks||[];
+  const save=(p,b)=>{if(!lsSet(KEY,{plan:p,bricks:b}))throw new Error('save')};
+  return {savePlan:async p=>save(p,bricks),saveBrick:async b=>save(plan,bricks.filter(x=>x.id!==b.id).concat(b))};
+}
+function useLocal(){store=localStore();render()}
+
+async function start(){
+  if(!window.claude||!window.claude.use){useLocal();return}
+  const slow=setTimeout(()=>{if(!store)$('loading').textContent='لسه بحاول أوصل لبيتك… اتأكد من النت.'},10000);
+  try{
+    const [db,user]=await Promise.all([window.claude.use('db'),window.claude.use('user')]);
+    const uid=db&&user?await user.id():null;
+    if(!uid){clearTimeout(slow);useLocal();return}
+    const base='data/users/'+uid;
+    const cloud={savePlan:p=>db.doc(base+'/plan').set(p),saveBrick:b=>db.doc(base+'/lists/bricks/'+b.id).set(b)};
+    let gotPlan=false,gotBricks=false;
+    const ready=()=>{if(gotPlan&&gotBricks){clearTimeout(slow);store=cloud;render()}};
+    const fail=()=>{clearTimeout(slow);$('loading').hidden=false;$('loading').textContent='مش قادر أوصل لبيتك دلوقتي. افتح الصفحة تاني بعد شوية.'};
+    db.doc(base+'/plan').onSnapshot(s=>{
+      if(!s.exists&&s.metadata.fromCache)return;
+      plan=s.exists?JSON.parse(JSON.stringify(s.data())):null;gotPlan=true;ready()},fail);
+    db.collection(base+'/lists/bricks').onSnapshot(s=>{
+      if(s.empty&&s.metadata.fromCache)return;
+      bricks=s.docs.map(d=>Object.assign({},d.data())).sort((a,b)=>a.t-b.t);gotBricks=true;ready()},fail);
+  }catch(e){clearTimeout(slow);$('loading').textContent='مش قادر أوصل لبيتك دلوقتي. افتح الصفحة تاني بعد شوية.'}
+}
+window.toba={
+  message:t=>{$('loading').hidden=false;$('loading').textContent=t},
+  canLogin:fn=>{$('glogin').onclick=fn;$('glogin').disabled=false},
+  signedOut:()=>{$('loading').hidden=true;$('glogin').hidden=false},
+  signedIn:(name,out)=>{$('glogin').hidden=true;window.toba.message('لحظة، بنجيب بيتك…');
+    if(!$('name').value)$('name').value=name.split(' ')[0].slice(0,30);
+    $('signout').hidden=false;$('signout').onclick=()=>{try{localStorage.removeItem(DRAFT)}catch(e){}out()}},
+  data:(p,b)=>{plan=p;bricks=b;render()},
+  ready:(s,p,b)=>{plan=p;bricks=b;store=s;render()}
+};
+/* the Google sign-in build loads its settings first, then cloud.js takes over */
+if(!window.TOBA_FIREBASE)start();
+})();
+</script>
+<script type="module" src="cloud.js"></script>
+</body>
+</html>
