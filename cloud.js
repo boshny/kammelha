@@ -13,7 +13,7 @@ async function main() {
     import(V + 'firebase-auth.js'),
     import(V + 'firebase-firestore.js'),
   ]);
-  const { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } = auth_;
+  const { getAuth, GoogleAuthProvider, signInWithPopup, reauthenticateWithPopup, onAuthStateChanged, signOut } = auth_;
   const { getFirestore, doc, collection, setDoc, onSnapshot } = db_;
 
   const app = initializeApp(cfg);
@@ -28,6 +28,31 @@ async function main() {
         : 'الدخول ما نجحش. افتح اللينك في كروم وجرّب تاني. (' + e.code + ')');
     });
   });
+
+  // ربط Gemini Notebook (الـAPI لسه تجريبي من جوجل): بيعمل النوت بوك ويضيف المصادر بس
+  toba.notebook = async (title, text, videoUrl) => {
+    const provider = new GoogleAuthProvider();
+    provider.addScope('https://www.googleapis.com/auth/notebook');
+    provider.setCustomParameters({ login_hint: auth.currentUser.email || '' });
+    const result = await reauthenticateWithPopup(auth.currentUser, provider);
+    const token = GoogleAuthProvider.credentialFromResult(result).accessToken;
+    let withProject = false;
+    const call = async (path, body) => {
+      const headers = { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' };
+      if (withProject) headers['x-goog-user-project'] = cfg.projectId;
+      const r = await fetch('https://notebook.googleapis.com/v1/' + path, { method: 'POST', headers, body: JSON.stringify(body) });
+      const data = await r.json().catch(() => ({}));
+      if (r.ok) return data;
+      // صاحب المشروع ممكن يحتاج يبعت اسم المشروع مع الطلب
+      if (r.status === 403 && !withProject) { withProject = true; return call(path, body); }
+      throw new Error(r.status + ' ' + (data.error && data.error.message || ''));
+    };
+    const book = await call('notebooks', { displayName: title });
+    await call(book.name + '/sources', { display_name: title, text_content: { content: text } });
+    let urlFailed = false;
+    if (videoUrl) await call(book.name + '/sources', { web_content: { url: videoUrl } }).catch(() => { urlFailed = true; });
+    return { urlFailed };
+  };
 
   // الكتابة من غير نت ما بترجعش رد، فبنستنى شوية وبعدين نقول
   const soon = p => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error('offline')), 8000))]);
