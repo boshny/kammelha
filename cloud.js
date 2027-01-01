@@ -14,7 +14,7 @@ async function main() {
     import(V + 'firebase-firestore.js'),
   ]);
   const { getAuth, GoogleAuthProvider, signInWithPopup, reauthenticateWithPopup, onAuthStateChanged, signOut } = auth_;
-  const { getFirestore, doc, collection, setDoc, onSnapshot } = db_;
+  const { getFirestore, doc, collection, setDoc, getDoc, onSnapshot } = db_;
 
   const app = initializeApp(cfg);
   const auth = getAuth(app);
@@ -69,6 +69,8 @@ async function main() {
     const store = {
       savePlan: p => soon(setDoc(planRef, p)),
       saveBrick: b => soon(setDoc(doc(db, ...base, 'bricks', b.id), b)),
+      savePhoto: (id, d) => soon(setDoc(doc(db, ...base, 'photos', id), { d })),
+      getPhoto: id => soon(getDoc(doc(db, ...base, 'photos', id))).then(s => s.exists() ? s.data().d : null),
     };
     let plan = null, bricks = [], gotPlan = false, gotBricks = false, started = false;
     const push = () => {
