@@ -30,7 +30,10 @@ async function main() {
   });
 
   // ربط Gemini Notebook (الـAPI لسه تجريبي من جوجل): بيعمل النوت بوك ويضيف المصادر بس
-  toba.notebook = async (title, text, videoUrl) => {
+  // مقفول: الصلاحية دي بتطلّع للمستخدم تحذير «لم يخضع هذا التطبيق لمراجعة Google».
+  // خلّيها true بعد ما جوجل تراجع التطبيق، والزرار هيظهر تاني.
+  const AUTO_NOTEBOOK = false;
+  if (AUTO_NOTEBOOK) toba.notebook = async (title, text, videoUrl) => {
     const provider = new GoogleAuthProvider();
     provider.addScope('https://www.googleapis.com/auth/notebook');
     provider.setCustomParameters({ login_hint: auth.currentUser.email || '' });
